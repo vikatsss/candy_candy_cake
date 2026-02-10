@@ -1,0 +1,625 @@
+body {
+  margin: 0;
+  font-family: 'Comic Sans MS', 'Chalkboard SE', 'Comic Neue', sans-serif;
+  background-color: #fce4ec;
+  background-image: repeating-linear-gradient(45deg, #fce4ec 0, #fce4ec 20px, #f8bbd0 20px, #f8bbd0 40px);
+  /* Pink stripes */
+  overflow: hidden;
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+#game-container {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  width: 100%;
+  max-width: 800px;
+  /* Ideally 4:3 aspect ratio like the old game */
+  margin: 0 auto;
+  border: 8px solid #880e4f;
+  border-radius: 20px;
+  background: white;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+  overflow: hidden;
+  position: relative;
+}
+
+/* --- Header --- */
+#header {
+  padding: 10px;
+  background: #f06292;
+  /* Darker pink */
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 5px solid #c2185b;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+  z-index: 100;
+}
+
+.panel {
+  background: #fff;
+  padding: 8px 15px;
+  border-radius: 12px;
+  border: 3px solid #880e4f;
+  box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.1);
+  font-weight: bold;
+  color: #880e4f;
+}
+
+.target-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.target-panel h3 {
+  margin: 0 0 5px 0;
+  font-size: 1rem;
+  text-transform: uppercase;
+  color: #d81b60;
+}
+
+.cake-display {
+  width: 60px;
+  height: 60px;
+  position: relative;
+  background: #e1bee7;
+  /* Light purple background for cake preview */
+  border-radius: 50%;
+  border: 2px dashed #ab47bc;
+}
+
+.stats-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 0.9rem;
+}
+
+#btn-restart {
+  background: #ffeb3b;
+  border: 2px solid #fbc02d;
+  color: #f57f17;
+  font-weight: bold;
+  cursor: pointer;
+  padding: 5px 10px;
+  border-radius: 20px;
+  box-shadow: 0 4px #fbc02d;
+  transition: all 0.1s;
+}
+
+#btn-restart:active {
+  transform: translateY(4px);
+  box-shadow: 0 0 #fbc02d;
+}
+
+/* --- Factory Floor --- */
+#factory-floor {
+  flex: 1;
+  background-color: #b39ddb;
+  /* Purple floor */
+  background-image:
+    linear-gradient(#9575cd 2px, transparent 2px),
+    linear-gradient(90deg, #9575cd 2px, transparent 2px);
+  background-size: 40px 40px;
+  background-position: center bottom;
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  padding-bottom: 20px;
+  overflow: hidden;
+  perspective: 800px;
+  /* For 3D feel */
+}
+
+/* Pipe Headers */
+.machine-head {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  background: linear-gradient(to bottom, #78909c, #455a64);
+  color: #fff;
+  padding: 5px 10px;
+  border-radius: 0 0 10px 10px;
+  font-size: 0.8rem;
+  font-weight: bold;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+  z-index: 10;
+  border: 2px solid #37474f;
+  border-top: none;
+}
+
+.machine-head::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  width: 12px;
+  /* Thicker pipes */
+  height: 200px;
+  background: linear-gradient(90deg, #607d8b, #cfd8dc, #607d8b);
+  transform: translateX(-50%);
+  z-index: -1;
+  border-left: 1px solid #455a64;
+  border-right: 1px solid #455a64;
+}
+
+/* Conveyor Belt */
+#conveyor-belt {
+  width: 100%;
+  height: 40px;
+  /* Thicker belt */
+  background: #424242;
+  position: relative;
+  bottom: 30px;
+  border-top: 6px solid #212121;
+  border-bottom: 6px solid #212121;
+  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.5);
+  transform-style: preserve-3d;
+}
+
+/* Moving belt pattern */
+#conveyor-belt::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: repeating-linear-gradient(90deg,
+      #616161 0,
+      #616161 20px,
+      #424242 20px,
+      #424242 40px);
+  animation: scrollBelt 1s linear infinite;
+  opacity: 0.8;
+}
+
+@keyframes scrollBelt {
+  from {
+    background-position: 0 0;
+  }
+
+  to {
+    background-position: 40px 0;
+  }
+}
+
+/* --- The Cake --- */
+.cake-item {
+  position: absolute;
+  bottom: 35px;
+  /* Sit on belt */
+  left: 10%;
+  width: 90px;
+  /* Slightly larger for images */
+  height: 90px;
+  transition: left 0.5s cubic-bezier(0.25, 1, 0.5, 1);
+  transform: translateX(-50%);
+  z-index: 20;
+  /* Remove drop-shadow filtered on container, apply to images if needed */
+  filter: drop-shadow(0 5px 5px rgba(0, 0, 0, 0.3));
+}
+
+.cake-display {
+  width: 80px;
+  height: 80px;
+  position: relative;
+  background: #e1bee7;
+  border-radius: 50%;
+  border: 2px dashed #ab47bc;
+  /* Center content */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: visible;
+  /* Ensure toppings don't get cut off */
+}
+
+/* Common Layer Styles */
+.cake-item img,
+.cake-display img {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+/* Specific Layer Adjustments */
+.layer-base {
+  z-index: 1;
+}
+
+.layer-icing {
+  z-index: 2;
+  transform: scale(0.95) translateY(-2px);
+  /* Slight fit adjust */
+}
+
+.layer-topping {
+  z-index: 3;
+  /* Default transform for centered items like Cherry/Candy */
+  transform: scale(0.6) translateY(-15px);
+}
+
+/* Sprinkles need to cover the whole top */
+.layer-topping.topping-sprinkles {
+  transform: scale(1.0) translateY(0);
+  z-index: 3;
+}
+
+/* Cherry needs to stand up */
+.layer-topping.topping-cherry {
+  transform: scale(0.6) translateY(-25px);
+}
+
+/* Candy needs to sit */
+.layer-topping.topping-candy {
+  transform: scale(0.7) translateY(-10px);
+}
+
+/* Remove old class-based shapes */
+.cake-base,
+.cake-shape-square,
+.cake-shape-circle,
+.cake-shape-heart {
+  display: none;
+}
+
+
+/* --- Controls Area --- */
+#controls-area {
+  height: 220px;
+  background: #eeeeee;
+  border-top: 5px solid #bdbdbd;
+  display: flex;
+  padding: 10px;
+  gap: 10px;
+  overflow-x: auto;
+  box-shadow: inset 0 5px 10px rgba(0, 0, 0, 0.1);
+}
+
+.control-group {
+  flex: 0 0 140px;
+  background: #fff;
+  border: 2px solid #e0e0e0;
+  border-radius: 10px;
+  padding: 5px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+.control-group h4 {
+  margin: 5px 0;
+  font-size: 0.9rem;
+  color: #555;
+  text-align: center;
+  border-bottom: 2px solid #eee;
+  padding-bottom: 5px;
+}
+
+button {
+  border: none;
+  border-radius: 8px;
+  padding: 10px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-weight: bold;
+  color: #fff;
+  text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  transition: transform 0.1s, box-shadow 0.1s;
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.2);
+  /* 3D button effect */
+  margin-bottom: 4px;
+  /* Space for shadow */
+}
+
+button:active {
+  transform: translateY(4px);
+  box-shadow: 0 0 0 rgba(0, 0, 0, 0.2);
+}
+
+/* Station Themes */
+#ctrl-shape button {
+  background: linear-gradient(#4fc3f7, #039be5);
+  border: 1px solid #0288d1;
+}
+
+#ctrl-batter button {
+  background: linear-gradient(#ffcc80, #ffa726);
+  border: 1px solid #f57c00;
+  color: #5d4037;
+}
+
+#ctrl-icing button {
+  background: linear-gradient(#f8bbd0, #f06292);
+  border: 1px solid #e91e63;
+}
+
+#ctrl-topping button {
+  background: linear-gradient(#a5d6a7, #66bb6a);
+  border: 1px solid #388e3c;
+}
+
+.btn-advance {
+  background: linear-gradient(#66bb6a, #43a047) !important;
+  font-size: 1.2rem;
+  width: 100%;
+  height: 100%;
+}
+
+.action-group {
+  flex: 0 0 100px;
+}
+
+/* --- Dynamic Cake Styling --- */
+.layer-icing {
+  width: 80%;
+  height: 80%;
+  top: 10%;
+  left: 10%;
+  position: absolute;
+  border-radius: inherit;
+  box-shadow: inset 0 0 5px rgba(0, 0, 0, 0.1);
+}
+
+.layer-topping {
+  font-size: 40px;
+  position: absolute;
+  top: -15px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 30;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.3));
+}
+
+/* --- Notifications --- */
+.notification {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(1);
+  background: rgba(255, 255, 255, 0.95);
+  border: 4px solid #880e4f;
+  color: #880e4f;
+  padding: 30px;
+  border-radius: 20px;
+  font-size: 1.5rem;
+  font-weight: bold;
+  z-index: 2000;
+  text-align: center;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+  transition: opacity 0.3s ease, transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.notification.hidden {
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.8);
+  pointer-events: none;
+}
+
+/* --- Responsive / Mobile Tweaks --- */
+@media (max-width: 600px) {
+  #game-container {
+    height: 100vh;
+    border: none;
+    border-radius: 0;
+    max-width: 100%;
+  }
+
+  /* Header */
+  #header {
+    flex-direction: row;
+    /* Keep row but smaller */
+    padding: 5px;
+    height: 60px;
+  }
+
+  .panel {
+    padding: 5px;
+    border-width: 2px;
+  }
+
+  .target-panel h3 {
+    display: none;
+    /* Hide label on small screens to save space */
+  }
+
+  .cake-display {
+    width: 40px;
+    height: 40px;
+    border-width: 1px;
+  }
+
+  .stats-panel {
+    align-items: flex-end;
+  }
+
+  #btn-restart {
+    padding: 4px 8px;
+    font-size: 0.8rem;
+  }
+
+  /* Factory Floor */
+  #factory-floor {
+    /* Ensure clear visibility of everything */
+  }
+
+  .machine-head {
+    font-size: 0.6rem;
+    padding: 2px 4px;
+    top: -5px;
+    /* Move up slightly */
+  }
+
+  .machine-head::after {
+    width: 8px;
+  }
+
+  /* Conveyor Belt - CRITICAL FIX */
+  #conveyor-belt {
+    height: 50px;
+    /* Even bigger on mobile for visibility */
+    bottom: 40px;
+    /* More space from bottom */
+  }
+
+  #conveyor-belt::before {
+    background: repeating-linear-gradient(90deg,
+        #616161 0,
+        #616161 15px,
+        #424242 15px,
+        #424242 30px);
+    /* Tighter stripes */
+  }
+
+  /* Make cake smaller on mobile so it doesn't get cut off */
+  .cake-item {
+    width: 60px;
+    height: 60px;
+    bottom: 25px;
+    /* Adjust position relative to new belt height */
+  }
+
+  /* Ensure images in cake item fill the smaller container */
+  .cake-item img {
+    width: 100%;
+    height: 100%;
+  }
+
+  /* Controls */
+  #controls-area {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto auto auto;
+    /* 2 columns */
+    gap: 5px;
+    height: auto;
+    max-height: 40vh;
+    padding: 5px;
+    overflow-y: auto;
+  }
+
+  .control-group {
+    flex: 1;
+    min-width: 0;
+    /* allow shrinking */
+    height: auto;
+  }
+
+  .action-group {
+    grid-column: 1 / -1;
+    /* Span full width */
+    height: 60px;
+  }
+
+  /* Modal Mobile Tweaks */
+  .modal-content {
+    padding: 15px;
+    width: 90%;
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+
+  .modal-content h2 {
+    font-size: 1.2rem;
+  }
+
+  .code {
+    font-size: 1.5rem;
+  }
+
+  #btn-start-game {
+    font-size: 1rem;
+    padding: 8px 20px;
+  }
+}
+
+/* --- Modal --- */
+.modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.7);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 3000;
+}
+
+.modal.hidden {
+  display: none;
+}
+
+.modal-content {
+  background: white;
+  padding: 30px;
+  border-radius: 20px;
+  text-align: center;
+  border: 4px solid #fbc02d;
+  box-shadow: 0 0 20px rgba(255, 235, 59, 0.5);
+  animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+@keyframes popIn {
+  from {
+    transform: scale(0.5);
+    opacity: 0;
+  }
+
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.modal-content h2 {
+  color: #e91e63;
+  margin-top: 0;
+}
+
+.coupon {
+  background: #fff9c4;
+  padding: 15px;
+  margin: 20px 0;
+  border-radius: 10px;
+  border: 2px dashed #fbc02d;
+}
+
+.code {
+  font-size: 2rem;
+  font-weight: bold;
+  color: #333;
+  margin-top: 5px;
+  letter-spacing: 2px;
+}
+
+#btn-start-game {
+  background: linear-gradient(#f44336, #d32f2f);
+  border: 2px solid #b71c1c;
+  color: white;
+  font-size: 1.2rem;
+  padding: 10px 30px;
+  margin-top: 10px;
+  box-shadow: 0 4px #b71c1c;
+}
+
+#btn-start-game:active {
+  box-shadow: 0 0 #b71c1c;
+  transform: translateY(4px);
+}

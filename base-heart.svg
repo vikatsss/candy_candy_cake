@@ -1,0 +1,16 @@
+<svg width="100" height="100" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="spongeSide" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" style="stop-color:#e6c885;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#cba055;stop-opacity:1" />
+    </linearGradient>
+    <linearGradient id="spongeTop" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#fceeb5;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#edd595;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  <!-- Heart Side/Extrusion -->
+  <path d="M50,90 L10,60 L10,35 Q10,10 30,10 Q50,10 50,30 Q50,10 70,10 Q90,10 90,35 L90,60 Z" fill="url(#spongeSide)" stroke="#b08d55" stroke-width="2"/>
+  <!-- Heart Top -->
+  <path d="M50,80 L15,55 C5,45 5,20 30,20 C45,20 50,35 50,35 C50,35 55,20 70,20 C95,20 95,45 85,55 Z" fill="url(#spongeTop)" stroke="#b08d55" stroke-width="2"/>
+</svg>
